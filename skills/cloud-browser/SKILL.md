@@ -1,6 +1,6 @@
 ---
 name: cloud-browser
-description: Inspect a WebBrain Cloud browser, replay a saved workflow or check a run. 在 WebBrain Cloud 中查看浏览器、重放保存的工作流或检查运行结果。
+description: 保存 WebBrain Cloud 任务，并行重放工作流或比较多个标签页。Save a Cloud Act run, replay a workflow across browsers, compare tabs or check a run.
 ---
 
 # WebBrain Cloud
@@ -12,4 +12,22 @@ Use the connected `webbrain-cloud` MCP server for requests about the user's WebB
 3. Only replay a saved workflow when requested. Verify `replayable`, the browser, the start page and the intended effects first. Review changes with the user before submitting forms or altering data. Use `replay_workflow` with `session_id`, `workflow_id` and, if needed, `parameters` containing only declared, non-sensitive string values keyed by parameter ID. Replays may use model-guided recovery and repeat actions when retried.
 4. Runs can consume credit. Follow the returned `run_id` with `get_run`, spacing out checks. If a request times out, check the run or dashboard before retrying. Point users to the WebBrain Cloud dashboard for prompts. Report evidence from the result, including failures or recovery. Call `stop_run` with `run_id` only when the user asks to cancel a specific run. Check the final status. Cancellation cannot undo earlier changes or stop browser hosting.
 
-用户询问当前页面时只读取页面。重放前核对起始页面、输入和预计修改。若需授权，请用户在 WebBrain Cloud 控制台处理。结果不明确时先检查运行状态，避免重复执行。
+## Save a workflow
+
+A workflow can come from the WebBrain browser extension or a successful Cloud Act task. For an extension workflow, have the user import the exported file into Cloud, then look it up with `list_workflows`. For a requested save, reconnect if necessary to grant `webbrain.read` and `webbrain.workflows.write`.
+
+1. Confirm the source run and a name of 1–80 characters. Check the run with `get_run`. Only a successful Cloud Act task with a trace still available in its browser is eligible. Exclude questions, replays and protected tasks.
+2. Call `create_workflow_from_run` with `run_id` and `name`. Report the returned `workflow`. Saving does not authorize playback. If the save is uncertain, check `list_workflows` before doing anything else to avoid duplicates.
+
+## Run in parallel
+
+Questions and replays require `webbrain.read` and `webbrain.run`. Use a single-browser tool for one session. For a parallel request, use 2–10 distinct existing browser sessions, each ready and connected. Never create browsers or split a larger request into automatic batches. Each run can consume credit.
+
+- To compare active tabs without changing them, call `ask_browsers_parallel` with one `question` and an array of browser IDs in `session_ids`. The configured model can receive page content.
+- To replay one saved workflow, verify `replayable`. Confirm the intended effects, starting page, account and inputs for every browser before starting playback. Call `replay_workflow_parallel` with `workflow_id` and a `targets` array. Each entry has a `session_id` and optional `parameters` keyed by declared field ID. Use only non-sensitive string values. Omit `parameters` when unused. Never replay a workflow merely to answer a page question.
+
+The `runs` array contains a `session_id` and `status` for each target. Check `run_id` when present and report any `next_step` for targets that need attention. Match results by session. Follow each returned run with `get_run` and report the evidence, failures and uncertainties separately. A failure on one target does not undo actions on another. Never retry automatically. Check the dashboard before any new attempt if a start is uncertain.
+
+## 操作要点
+
+用户可将浏览器扩展中的工作流导入云端，也可要求将成功的 Cloud Act 任务保存为工作流。保存前确认任务编号和名称。若缺少写入权限，请用户重新授权。并行操作需选择 2 至 10 个不同且已就绪的云浏览器。提问时只读取当前标签页。重放前逐一确认账户、起始页面、参数和预期修改。按浏览器分别报告结果，不自动重试。

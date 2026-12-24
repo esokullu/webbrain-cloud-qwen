@@ -1,6 +1,7 @@
 {
   "name": "webbrain-cloud",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "保存一次，并行重放。在 2 至 10 个云浏览器中重放同一工作流，或对比各自的当前页面。Save once. Replay in parallel. Compare open tabs across 2–10 cloud browsers.",
   "mcpServers": {
     "webbrain-cloud": {
       "httpUrl": "https://webbrain.cloud/mcp"
