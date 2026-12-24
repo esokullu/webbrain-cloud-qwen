@@ -1,0 +1,9 @@
+{
+  "name": "webbrain-cloud",
+  "version": "1.0.0",
+  "mcpServers": {
+    "webbrain-cloud": {
+      "httpUrl": "https://webbrain.cloud/mcp"
+    }
+  }
+}
